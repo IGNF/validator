@@ -31,7 +31,7 @@ public class GeometryComplexityThresholdOptionTest {
     @Test
     public void testParsingOk() throws ParseException {
         String[] args = {
-            "--cnig-complexity-tolerance",
+            "--complexity-tolerance",
             "[[-1, 600, 500, 0.1, 50000], [200000, 3000, 2000, 10, 50005]]"
         };
         CommandLine commandLine = parser.parse(options, args);
@@ -53,6 +53,32 @@ public class GeometryComplexityThresholdOptionTest {
     }
 
     @Test
+    public void testLegacyOptionName() throws ParseException {
+        String[] args = {
+            "--cnig-complexity-tolerance",
+            "[[-1, 600, 500, 0.1, 50000], [200000, 3000, 2000, 10, 50005]]"
+        };
+        CommandLine commandLine = parser.parse(options, args);
+        GeometryComplexityThreshold result = GeometryComplexityThresholdOption.parseCustomOptions(commandLine);
+
+        assertNotNull(result);
+        assertEquals(600, result.getWarningThreshold().getPartCount());
+        assertEquals(200000, result.getErrorThreshold().getPointCount());
+    }
+
+    @Test(expected = ParseException.class)
+    public void testBothOptionNames() throws ParseException {
+        String[] args = {
+            "--complexity-tolerance",
+            "[[-1, 600, 500, 0.1, 50000], [200000, 3000, 2000, 10, 50005]]",
+            "--cnig-complexity-tolerance",
+            "[[-1, 600, 500, 0.1, 50000], [200000, 3000, 2000, 10, 50005]]"
+        };
+        CommandLine commandLine = parser.parse(options, args);
+        GeometryComplexityThresholdOption.parseCustomOptions(commandLine);
+    }
+
+    @Test
     public void testNoParam() throws ParseException {
         String[] args = {};
         CommandLine commandLine = parser.parse(options, args);
@@ -66,7 +92,7 @@ public class GeometryComplexityThresholdOptionTest {
     @Test(expected = ParseException.class)
     public void testBadRegexp1() throws ParseException {
         String[] args = {
-            "--cnig-complexity-tolerance",
+            "--complexity-tolerance",
             "[[aea], [0, 10, 20, 30], baba]"
         };
         CommandLine commandLine = parser.parse(options, args);
@@ -76,7 +102,7 @@ public class GeometryComplexityThresholdOptionTest {
     @Test(expected = ParseException.class)
     public void testBadRegexp2() throws ParseException {
         String[] args = {
-            "--cnig-complexity-tolerance",
+            "--complexity-tolerance",
             "test mauvaise regexp"
         };
         CommandLine commandLine = parser.parse(options, args);
@@ -86,7 +112,7 @@ public class GeometryComplexityThresholdOptionTest {
     @Test(expected = ParseException.class)
     public void testNotEnoughParam() throws ParseException {
         String[] args = {
-            "--cnig-complexity-tolerance",
+            "--complexity-tolerance",
             "[[5000, 600, 0.1], [100]]"
         };
 
@@ -97,7 +123,7 @@ public class GeometryComplexityThresholdOptionTest {
     @Test(expected = ParseException.class)
     public void testNotNumericParam() throws ParseException {
         String[] args = {
-            "--cnig-complexity-tolerance",
+            "--complexity-tolerance",
             "[[5000, 600, 500, 0.1, 5000], [ab, 3000, 2000, 10, ab]]"
         };
         CommandLine commandLine = parser.parse(options, args);

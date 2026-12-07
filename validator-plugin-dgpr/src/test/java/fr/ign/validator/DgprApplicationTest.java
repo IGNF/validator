@@ -23,6 +23,8 @@ import fr.ign.validator.dgpr.error.DgprErrorCodes;
 import fr.ign.validator.error.CoreErrorCodes;
 import fr.ign.validator.error.ErrorCode;
 import fr.ign.validator.error.ValidatorError;
+import fr.ign.validator.geometry.GeometryComplexityThreshold;
+import fr.ign.validator.geometry.GeometryThreshold;
 import fr.ign.validator.io.JsonModelReader;
 import fr.ign.validator.io.ModelReader;
 import fr.ign.validator.model.DocumentModel;
@@ -97,6 +99,49 @@ public class DgprApplicationTest {
         Assert.assertEquals(0, report.getErrorsByCode(DgprErrorCodes.DGPR_FILENAME_PREFIX_ERROR).size());
 
         // controls performed with PostGIS : see testDocumentOkTolerance5Postgis
+    }
+
+    /**
+     * Geometry complexity check (validator-core) is available with the DGPR plugin.
+     *
+     * @throws Exception
+     */
+    @Test
+    public void testGeometryComplexity() throws Exception {
+        DocumentModel documentModel = getDocumentModel("covadis_di_2018");
+        File documentPath = getSampleDocument("TRI_JTEST_TOPO_SIG_DI");
+
+        Context context = createContext(documentPath);
+        context.setDgprTolerance(5.0);
+        // error over 4 vertices, other thresholds disabled
+        context.setComplexityThreshold(
+            new GeometryComplexityThreshold(
+                new GeometryThreshold(-1, -1, -1, 1000000.0, Integer.MAX_VALUE),
+                new GeometryThreshold(4, -1, -1, 1000000.0, Integer.MAX_VALUE)
+            )
+        );
+        Document document = new Document(documentModel, documentPath);
+        document.validate(context);
+        Assert.assertTrue(report.countErrors(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR) > 0);
+        Assert.assertEquals(0, report.countErrors(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING));
+    }
+
+    /**
+     * Geometry complexity is not checked without thresholds.
+     *
+     * @throws Exception
+     */
+    @Test
+    public void testGeometryComplexityNotSet() throws Exception {
+        DocumentModel documentModel = getDocumentModel("covadis_di_2018");
+        File documentPath = getSampleDocument("TRI_JTEST_TOPO_SIG_DI");
+
+        Context context = createContext(documentPath);
+        context.setDgprTolerance(5.0);
+        Document document = new Document(documentModel, documentPath);
+        document.validate(context);
+        Assert.assertEquals(0, report.countErrors(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR));
+        Assert.assertEquals(0, report.countErrors(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING));
     }
 
     /**

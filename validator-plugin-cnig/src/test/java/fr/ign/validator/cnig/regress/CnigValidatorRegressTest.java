@@ -261,7 +261,7 @@ public class CnigValidatorRegressTest {
         ReportAssert.assertCount(1, CoreErrorCodes.FILE_MISSING_MANDATORY, report);
         ReportAssert.assertCount(1, CnigErrorCodes.CNIG_IDURBA_NOT_FOUND, report);
         ReportAssert.assertCount(1, CnigErrorCodes.CNIG_IDURBA_UNEXPECTED, report);
-        ReportAssert.assertCount(0, CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_ERROR, report);
+        ReportAssert.assertCount(0, CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR, report);
         ReportAssert.assertCount(6, ErrorLevel.ERROR, report);
 
         /*
@@ -269,7 +269,7 @@ public class CnigValidatorRegressTest {
          */
         ReportAssert.assertCount(3, CoreErrorCodes.METADATA_LOCATOR_PROTOCOL_NOT_FOUND, report);
         ReportAssert.assertCount(3, CoreErrorCodes.METADATA_LOCATOR_NAME_NOT_FOUND, report);
-        ReportAssert.assertCount(0, CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_WARNING, report);
+        ReportAssert.assertCount(0, CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING, report);
         ReportAssert.assertCount(6, ErrorLevel.WARNING, report);
 
         /*
@@ -317,14 +317,14 @@ public class CnigValidatorRegressTest {
         ReportAssert.assertCount(2, CoreErrorCodes.ATTRIBUTE_INVALID_REGEXP, report);
         ReportAssert.assertCount(2, CoreErrorCodes.ATTRIBUTE_GEOMETRY_INVALID, report);
         ReportAssert.assertCount(19, CoreErrorCodes.ATTRIBUTE_UNEXPECTED_VALUE, report);
-        ReportAssert.assertCount(1, CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_ERROR, report);
+        ReportAssert.assertCount(1, CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR, report);
         ReportAssert.assertCount(1 + 2 + 2 + 19 + 1, ErrorLevel.ERROR, report);
 
         /*
          * check warnings
          */
         ReportAssert.assertCount(3, CoreErrorCodes.METADATA_LOCATOR_PROTOCOL_NOT_FOUND, report);
-        ReportAssert.assertCount(0, CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_WARNING, report);
+        ReportAssert.assertCount(0, CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING, report);
         ReportAssert.assertCount(3 + 0, ErrorLevel.WARNING, report);
 
         /*

@@ -13,6 +13,7 @@ import fr.ign.validator.process.FilterMetadataPreProcess;
 import fr.ign.validator.process.NormalizePostProcess;
 import fr.ign.validator.process.ProjectionPreProcess;
 import fr.ign.validator.process.RemovePreviousFilesPreProcess;
+import fr.ign.validator.validation.attribute.GeometryComplexityValidator;
 
 public class ContextTest {
 
@@ -32,15 +33,16 @@ public class ContextTest {
     public void testDefaultListeners() {
         Context context = new Context();
         List<ValidatorListener> listeners = context.getValidatorListeners();
-        Assert.assertEquals(7, listeners.size());
+        Assert.assertEquals(8, listeners.size());
         // order is important between FilterMetadataPreProcess and CharsetPreProcess
         Assert.assertEquals(RemovePreviousFilesPreProcess.class, listeners.get(0).getClass());
         Assert.assertEquals(FilterMetadataPreProcess.class, listeners.get(1).getClass());
         Assert.assertEquals(MetadataPreProcess.class, listeners.get(2).getClass());
         Assert.assertEquals(ProjectionPreProcess.class, listeners.get(3).getClass());
         Assert.assertEquals(CheckFeatureTypesPreProcess.class, listeners.get(4).getClass());
-        Assert.assertEquals(NormalizePostProcess.class, listeners.get(5).getClass());
-        Assert.assertEquals(DocumentInfoExtractorPostProcess.class, listeners.get(6).getClass());
+        Assert.assertEquals(GeometryComplexityValidator.class, listeners.get(5).getClass());
+        Assert.assertEquals(NormalizePostProcess.class, listeners.get(6).getClass());
+        Assert.assertEquals(DocumentInfoExtractorPostProcess.class, listeners.get(7).getClass());
     }
 
     /**
@@ -53,15 +55,16 @@ public class ContextTest {
         context.addListenerBefore(fakeListener, NormalizePostProcess.class);
 
         List<ValidatorListener> listeners = context.getValidatorListeners();
-        Assert.assertEquals(8, listeners.size());
+        Assert.assertEquals(9, listeners.size());
         Assert.assertEquals(RemovePreviousFilesPreProcess.class, listeners.get(0).getClass());
         // order is important between FilterMetadataPreProcess and CharsetPreProcess
         Assert.assertEquals(FilterMetadataPreProcess.class, listeners.get(1).getClass());
         Assert.assertEquals(MetadataPreProcess.class, listeners.get(2).getClass());
         Assert.assertEquals(ProjectionPreProcess.class, listeners.get(3).getClass());
         Assert.assertEquals(CheckFeatureTypesPreProcess.class, listeners.get(4).getClass());
-        Assert.assertSame(fakeListener, listeners.get(5));
-        Assert.assertEquals(NormalizePostProcess.class, listeners.get(6).getClass());
-        Assert.assertEquals(DocumentInfoExtractorPostProcess.class, listeners.get(7).getClass());
+        Assert.assertEquals(GeometryComplexityValidator.class, listeners.get(5).getClass());
+        Assert.assertSame(fakeListener, listeners.get(6));
+        Assert.assertEquals(NormalizePostProcess.class, listeners.get(7).getClass());
+        Assert.assertEquals(DocumentInfoExtractorPostProcess.class, listeners.get(8).getClass());
     }
 }

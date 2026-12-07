@@ -45,6 +45,7 @@ La liste ci-dessous correspond à la sortie de `--help`, regroupée par usage. L
 | `--flat`                           | Ignore la hiérarchie de dossiers : les fichiers sont associés aux modèles par leur nom et non par leur chemin.                    |
 | `--enable-conditions`              | Active les [conditions SQL](../document_model.md) des modèles de table. Désactivé par défaut (risque d'injection SQL : à réserver aux modèles de confiance). |
 | `--plugins <LISTE>`                | Plugins chargés pour la validation, séparés par des virgules (ex : `CNIG`).                                                        |
+| `--complexity-tolerance <SEUILS>`  | Seuils de détection des géométries complexes, quel que soit le plugin (voir [plus bas](#seuils-de-complexité-géométrique)). Ancien nom accepté : `--cnig-complexity-tolerance` *[déprécié]*. |
 
 ### Correction des chaînes de caractères
 
@@ -62,7 +63,6 @@ La liste ci-dessous correspond à la sortie de `--help`, regroupée par usage. L
 | Option                                  | Description                                                                                         |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | `--cnig-document-emprise <GEOM>`        | Emprise attendue du document : chemin d'un fichier GeoJSON (extension `.json`) ou géométrie WKT, en EPSG:4326. |
-| `--cnig-complexity-tolerance <SEUILS>`  | Seuils de détection des géométries complexes (voir [plus bas](#options-du-plugin-cnig)).            |
 
 ### Plugin DGPR
 
@@ -108,18 +108,22 @@ Pendant la validation, la conversion des fichiers au format CSV est réalisée s
 
 Ces conversions sont réalisées à l'aide de [ogr2ogr de GDAL](../dependencies/ogr2ogr.md). Ces fichiers temporaires sont supprimés à la fin de la validation (et au début d'une nouvelle exécution). Le pilote GDAL est imposé selon l'extension du fichier : un fichier dont le contenu ne correspond pas à l'extension est rejeté.
 
+## Seuils de complexité géométrique
+
+L'option `complexity-tolerance` (ancien nom : `cnig-complexity-tolerance`, toujours accepté) active le contrôle de complexité des géométries, quel que soit le plugin (CNIG, DGPR, PCRS ou aucun). Sans cette option, le contrôle n'est pas réalisé. Elle attend deux groupes de 5 *seuils*, au format `"[[a,b,c,d,e], [a,b,c,d,e]]"` (une virgule **et une espace** entre les deux groupes) :
+
+* *Nombre maximum de sommets*
+* *Nombre maximum de parties*
+* *Nombre maximum d'anneaux*
+* *Densité maximale (nombre de sommets par mètre)*
+* *Nombre de sommets d'une ligne ou d'un anneau à partir duquel sa densité est contrôlée*
+
+Le premier groupe lève un avertissement (`ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING`), le second une erreur (`ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR`). Un nombre maximum (sommets, parties, anneaux) à `-1` est désactivé.
+
 ## Options du plugin CNIG
 
 Les contrôles spécifiques aux plugins sont contrôlés par des paramètres en entrée de validation. Pour la ligne de commande `document_validator` le plugin CNIG utilise les paramètres suivants :
 * Option `cnig-document-emprise` attend une *géométrie* au format WKT ou le chemin d'un fichier GeoJSON (extension `.json`), dans le système de projection EPSG:4326
-* Option `cnig-complexity-tolerance` attend deux groupes de 5 *seuils* de détection de géométries complexes, au format `"[[a,b,c,d,e], [a,b,c,d,e]]"` (une virgule **et une espace** entre les deux groupes) :
-  * *Nombre maximum de sommets*
-  * *Nombre maximum de parties*
-  * *Nombre maximum d'anneaux*
-  * *Densité maximale (nombre de sommets par mètre)*
-  * *Nombre de sommets d'une ligne ou d'un anneau à partir duquel sa densité est contrôlée*
-  * Fournir d'abord les seuils qui lèvent un avertissement
-  * Puis les seuils qui lèvent une erreur
 
 ```bash
 java -jar validator-cli.jar document_validator \
@@ -129,6 +133,6 @@ java -jar validator-cli.jar document_validator \
     --srs EPSG:2154 \
     --normalize \
     --plugins "CNIG" \
-    --cnig-complexity-tolerance "[[-1,500,500,0.1,50000], [200000,1000,1000,10,50000]]" \
+    --complexity-tolerance "[[-1,500,500,0.1,50000], [200000,1000,1000,10,50000]]" \
     --cnig-document-emprise "POLYGON((1.186438253 47.90390196, 1.098884284 47.90390196, 1.098884284 47.83421197, 1.186438253 47.83421197, 1.186438253 47.90390196))"
 ```

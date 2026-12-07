@@ -231,6 +231,17 @@ public class CoreErrorCodes {
         "ATTRIBUTE_GEOMETRY_INVALID_INTERNAL"
     );
 
+    /**
+     * Report geometry not suitable for web broadcasting (see
+     * --complexity-tolerance)
+     */
+    public static final ErrorCode ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING = ErrorCode.valueOf(
+        "ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING"
+    );
+    public static final ErrorCode ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR = ErrorCode.valueOf(
+        "ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR"
+    );
+
     public static final ErrorCode ATTRIBUTE_PATH_NOT_FOUND = ErrorCode.valueOf("ATTRIBUTE_PATH_NOT_FOUND");
     public static final ErrorCode ATTRIBUTE_FILE_NOT_FOUND = ErrorCode.valueOf("ATTRIBUTE_FILE_NOT_FOUND");
 

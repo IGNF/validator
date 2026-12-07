@@ -48,6 +48,7 @@ import fr.ign.validator.report.InMemoryReportBuilder;
 import fr.ign.validator.report.ReportBuilder;
 import fr.ign.validator.string.StringFixer;
 import fr.ign.validator.validation.Validatable;
+import fr.ign.validator.validation.attribute.GeometryComplexityValidator;
 
 /**
  *
@@ -260,6 +261,9 @@ public class Context {
 
         // Check and complete FeatureType definitions
         addListener(new CheckFeatureTypesPreProcess());
+
+        // Geometry complexity thresholds (--complexity-tolerance)
+        addListener(new GeometryComplexityValidator());
 
         // generate CSV
         addListener(new NormalizePostProcess());

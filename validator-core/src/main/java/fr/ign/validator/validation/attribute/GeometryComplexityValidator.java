@@ -1,4 +1,4 @@
-package fr.ign.validator.cnig.validation.attribute;
+package fr.ign.validator.validation.attribute;
 
 import java.util.List;
 
@@ -12,9 +12,9 @@ import org.locationtech.jts.geom.LineString;
 
 import fr.ign.validator.Context;
 import fr.ign.validator.ValidatorListener;
-import fr.ign.validator.cnig.error.CnigErrorCodes;
 import fr.ign.validator.data.Attribute;
 import fr.ign.validator.data.Document;
+import fr.ign.validator.error.CoreErrorCodes;
 import fr.ign.validator.geometry.GeometryLength;
 import fr.ign.validator.geometry.GeometryRings;
 import fr.ign.validator.geometry.GeometryThreshold;
@@ -98,7 +98,8 @@ public class GeometryComplexityValidator implements Validator<Attribute<Geometry
 
     /**
      *
-     * cnig-plugin-validator: we allow french usage to message error.
+     * Returns a french message describing the first threshold exceeded (empty if
+     * none).
      *
      * @param geometry
      * @param pointCount
@@ -173,7 +174,7 @@ public class GeometryComplexityValidator implements Validator<Attribute<Geometry
 
         if (!StringUtils.isEmpty(errorType)) {
             context.report(
-                context.createError(CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_ERROR)
+                context.createError(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR)
                     .setMessageParam("TYPE_ERROR", errorType)
             );
             return;
@@ -186,7 +187,7 @@ public class GeometryComplexityValidator implements Validator<Attribute<Geometry
 
         if (!StringUtils.isEmpty(errorType)) {
             context.report(
-                context.createError(CnigErrorCodes.CNIG_GEOMETRY_COMPLEXITY_WARNING)
+                context.createError(CoreErrorCodes.ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING)
                     .setMessageParam("TYPE_ERROR", errorType)
             );
             return;

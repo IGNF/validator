@@ -220,6 +220,18 @@
 		"documentation": ""
 	},
 	{
+		"name": "ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING",
+		"level": "WARNING",
+		"message": "La complexité géométrique approche les seuils tolérés. {TYPE_ERROR}.",
+		"documentation": "La complexité géométrique approche les seuils tolérés (option --complexity-tolerance)."
+	},
+	{
+		"name": "ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR",
+		"level": "ERROR",
+		"message": "La complexité géométrique dépasse les seuils tolérés. {TYPE_ERROR}.",
+		"documentation": "La complexité géométrique dépasse les seuils tolérés (option --complexity-tolerance)."
+	},
+	{
 		"name": "ATTRIBUTE_PATH_NOT_FOUND",
 		"level": "ERROR",
 		"message": "Le chemin ({VALUE}) renseigné renvoie vers un document absent du dossier.",
@@ -716,18 +728,6 @@
 		"level": "WARNING",
 		"message": "La valeur '{VALUE} pour le mot clé '{NAME}' avec le thésaurus '{THESAURUS_NAME}' n'est pas valide (valeur attendue : '{EXPECTED_VALUE}').",
 		"documentation": "Mot clé trouvé mais ne correspondant pas à la valeur présente dans le nom de dossier du document."
-	},
-	{
-		"name": "CNIG_GEOMETRY_COMPLEXITY_WARNING",
-		"level": "WARNING",
-		"message": "La compléxité géométrique approche les seuils tolérés. {TYPE_ERROR}.",
-		"documentation": "La compléxité géométrique approche les seuils tolérés."
-	},
-	{
-		"name": "CNIG_GEOMETRY_COMPLEXITY_ERROR",
-		"level": "ERROR",
-		"message": "La compléxité géométrique dépasse les seuils tolérés. {TYPE_ERROR}.",
-		"documentation": "La compléxité géométrique dépasse les seuils tolérés."
 	},
 	{
 		"name": "CNIG_GEOMETRY_OUTSIDE_DOCUMENT_EMPRISE_ERROR",
