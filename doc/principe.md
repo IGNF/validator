@@ -28,6 +28,8 @@ Dans le cas des tables (`FileModel` de type `TableModel`), le validateur valide 
 
 On soulignera que la validation des types d'attributs repose sur la possibilité de convertir une valeur dans le type décrit. Pour résumer : `false`, `f` et `0` sont des booléens, `tutu` n'est pas un booléen.
 
+La complexité des géométries (nombre de sommets, de parties, d'anneaux et densité de points) est aussi contrôlée si des seuils sont fournis avec l'option `--complexity-tolerance`. Ce contrôle fait partie du cœur du validateur (`validator-core`, auparavant dans le plugin CNIG) : il s'applique à tous les modèles, avec ou sans plugin (voir [seuils de complexité géométrique](cli/document_validator.md#seuils-de-complexité-géométrique)).
+
 ## 6) Création d'une base de données de validation
 
 Les tables sont chargées dans une base de validation pour les contrôles d'ensemble sur les données.

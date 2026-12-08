@@ -21,7 +21,7 @@ Le paramétrage s'effectue à l'aide de [fichiers JSON décrivant des arborescen
 ## Cas d'usage
 
 * [Géoportail de l'Urbanisme](https://www.geoportail-urbanisme.gouv.fr) : Validation des données en fonction des [standards CNIG PLU, POS, CC, PSMV, SUP et SCOT](https://www.geoportail-urbanisme.gouv.fr/standard/) en amont de l'aggrégation dans une base nationale.
-* [Validateur TRI](https://validateur-tri.ign.fr/) : Validation de la conformité d'un jeu de données géographiques sur les territoires à risque important d'inondation (TRI) vis à vis du standard de données COVADIS du thème "Directive Inondation" version 2.
+* [Validateur](https://demo-validator.ign.fr/) : Validation en ligne de la conformité d'un jeu de données géographiques aux standards des plans de prévention des risques (PPR), de la DGPR et des territoires à risque important d'inondation (TRI, standard COVADIS du thème "Directive Inondation" version 2).
 
 ## Principe de fonctionnement
 
