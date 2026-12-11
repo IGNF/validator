@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import fr.ign.validator.model.FeatureType;
 import fr.ign.validator.model.FeatureTypeRef;
+import fr.ign.validator.model.FileModel.MandatoryMode;
 import fr.ign.validator.model.TableModel;
 
 /**
@@ -26,6 +27,11 @@ public class EmbeddedTableModel implements TableModel {
      * Path of the table.
      */
     private String path;
+
+    /**
+     * Presence constraint (null means OPTIONAL, for backward compatibility).
+     */
+    private MandatoryMode mandatory;
 
     /**
      * FeatureType reference.
@@ -56,6 +62,34 @@ public class EmbeddedTableModel implements TableModel {
 
     public void setPath(String path) {
         this.path = path;
+    }
+
+    @JsonProperty("mandatory")
+    @JsonInclude(value = Include.NON_NULL)
+    public MandatoryMode getMandatory() {
+        return mandatory;
+    }
+
+    public void setMandatory(MandatoryMode mandatory) {
+        this.mandatory = mandatory;
+    }
+
+    /**
+     * Get mandatory mode, OPTIONAL if not defined.
+     */
+    @JsonIgnore
+    public MandatoryMode getEffectiveMandatory() {
+        return mandatory == null ? MandatoryMode.OPTIONAL : mandatory;
+    }
+
+    /**
+     * Test if a table name is matched by this model (name or path).
+     */
+    public boolean matches(String tableName) {
+        if (name != null && name.equalsIgnoreCase(tableName)) {
+            return true;
+        }
+        return path != null && tableName.matches("(?i)" + path);
     }
 
     @JsonProperty("tableModel")

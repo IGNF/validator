@@ -61,10 +61,7 @@ public class MultiTableModel extends FileModel {
      */
     public EmbeddedTableModel getTableModelByName(String name) {
         for (EmbeddedTableModel tableModel : tableModels) {
-            if (tableModel.getName().equalsIgnoreCase(name)) {
-                return tableModel;
-            }
-            if (tableModel.getPath() != null && name.matches("(?i)" + tableModel.getPath())) {
+            if (tableModel.matches(name)) {
                 return tableModel;
             }
         }

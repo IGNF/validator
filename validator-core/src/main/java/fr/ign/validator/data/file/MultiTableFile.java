@@ -2,11 +2,14 @@ package fr.ign.validator.data.file;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import fr.ign.validator.Context;
 import fr.ign.validator.data.DocumentFile;
 import fr.ign.validator.data.Table;
 import fr.ign.validator.error.CoreErrorCodes;
+import fr.ign.validator.error.ErrorCode;
+import fr.ign.validator.model.FileModel.MandatoryMode;
 import fr.ign.validator.model.file.EmbeddedTableModel;
 import fr.ign.validator.model.file.MultiTableModel;
 import fr.ign.validator.tools.MultiTableReader;
@@ -54,6 +57,7 @@ public class MultiTableFile extends DocumentFile {
             log.info(MARKER, "Validate '{}' according to {}...", getPath(), fileModel);
 
             MultiTableReader reader = getReader();
+            validateMandatoryTables(context, reader);
             for (String tableName : reader.getTableNames()) {
                 String relativePath = context.relativize(getPath()) + "#" + tableName;
                 EmbeddedTableModel tableModel = fileModel.getTableModelByName(tableName);
@@ -85,6 +89,34 @@ public class MultiTableFile extends DocumentFile {
             context.report(
                 context.createError(CoreErrorCodes.FILE_NOT_OPENED)
                     .setMessageParam("FILEPATH", context.relativize(getPath()))
+            );
+        }
+    }
+
+    /**
+     * Report missing tables according to the mandatory mode of table models.
+     */
+    private void validateMandatoryTables(Context context, MultiTableReader reader) throws IOException {
+        List<String> tableNames = reader.getTableNames();
+        for (EmbeddedTableModel tableModel : fileModel.getTableModels()) {
+            MandatoryMode mode = tableModel.getEffectiveMandatory();
+            if (mode == MandatoryMode.OPTIONAL) {
+                continue;
+            }
+            boolean found = false;
+            for (String tableName : tableNames) {
+                if (tableModel.matches(tableName)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (found) {
+                continue;
+            }
+            ErrorCode code = mode == MandatoryMode.WARN ? CoreErrorCodes.MULTITABLE_MISSING_RECOMMANDED
+                : CoreErrorCodes.MULTITABLE_MISSING_MANDATORY;
+            context.report(
+                context.createError(code).setMessageParam("TABLENAME", tableModel.getName())
             );
         }
     }

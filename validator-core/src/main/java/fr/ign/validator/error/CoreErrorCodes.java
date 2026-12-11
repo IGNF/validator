@@ -192,6 +192,8 @@ public class CoreErrorCodes {
      * Missing model for a table in a MultiTable
      */
     public static final ErrorCode MULTITABLE_UNEXPECTED = ErrorCode.valueOf("MULTITABLE_UNEXPECTED");
+    public static final ErrorCode MULTITABLE_MISSING_MANDATORY = ErrorCode.valueOf("MULTITABLE_MISSING_MANDATORY");
+    public static final ErrorCode MULTITABLE_MISSING_RECOMMANDED = ErrorCode.valueOf("MULTITABLE_MISSING_RECOMMANDED");
 
     /*
      * ErrorCode for error in Features and Attributes

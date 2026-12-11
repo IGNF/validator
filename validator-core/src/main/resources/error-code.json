@@ -136,6 +136,18 @@
 		"documentation": "Une table est présente dans un fichier multi-table sans être définie dans le modèle. Elle est ignorée pour la validation, la normalisation et le calcul de statistique."
 	},
 	{
+		"name": "MULTITABLE_MISSING_MANDATORY",
+		"level": "ERROR",
+		"message": "La table obligatoire '{TABLENAME}' est absente du fichier.",
+		"documentation": "Cette erreur se produit lorsqu'une table d'un fichier multi-table marquée comme mandatory=ERROR est absente"
+	},
+	{
+		"name": "MULTITABLE_MISSING_RECOMMANDED",
+		"level": "INFO",
+		"message": "La table optionnelle '{TABLENAME}' est absente du fichier.",
+		"documentation": "Cette erreur se produit lorsqu'une table d'un fichier multi-table marquée comme mandatory=WARN est absente"
+	},
+	{
 		"name": "ATTRIBUTE_UNEXPECTED_NULL",
 		"level": "ERROR",
 		"message": "Une valeur vide n'est pas autorisée pour ce champ.",
