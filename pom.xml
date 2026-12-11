@@ -55,15 +55,15 @@
 		<apache-common-io.version>2.22.0</apache-common-io.version>
 		<apache-commons-csv.version>1.14.1</apache-commons-csv.version>
 		<apache-commons-lang3.version>3.22.0</apache-commons-lang3.version>
-		<jaxen.version>2.0.6</jaxen.version>
+		<jaxen.version>2.1.0</jaxen.version>
 		<jdom.version>2.0.6.1</jdom.version>
-		<postgresql.version>42.7.14</postgresql.version>
-		<sqlite-jdbc.version>3.54.1.0</sqlite-jdbc.version>
+		<postgresql.version>42.7.15</postgresql.version>
+		<sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
 
 		<!-- Tests -->
 		<junit.version>4.13.2</junit.version>
 		<jsonassert.version>1.5.3</jsonassert.version>
-		<mockito.version>5.24.0</mockito.version>
+		<mockito.version>5.25.0</mockito.version>
 
 		<!-- Build -->
 		<jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
