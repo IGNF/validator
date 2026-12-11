@@ -59,35 +59,41 @@ public class GeometryMinSizeValidator implements Validator<Attribute<Geometry>>,
     }
 
     private String isPartTooSmall(Geometry part, GeometrySizeThreshold threshold, Projection projection) {
+        boolean polygon = part instanceof Polygon;
+        boolean line = part instanceof LineString;
+        boolean checkPerimeter = polygon && threshold.getPerimeter() >= 0;
+        boolean checkArea = polygon && threshold.getArea() >= 0;
+        boolean checkLength = line && threshold.getLength() >= 0;
+        if (!checkPerimeter && !checkArea && !checkLength) {
+            return "";
+        }
+
+        Geometry metric;
         try {
-            if (part instanceof Polygon) {
-                if (threshold.getPerimeter() >= 0) {
-                    double perimeter = GeometryLength.getPerimeter(part, projection);
-                    if (perimeter < threshold.getPerimeter()) {
-                        return String.format(
-                            Locale.ROOT, "Périmètre d'un polygone %.2f m < %s m", perimeter,
-                            format(threshold.getPerimeter())
-                        );
-                    }
-                }
-                if (threshold.getArea() >= 0) {
-                    double area = GeometryLength.getArea(part, projection);
-                    if (area < threshold.getArea()) {
-                        return String.format(
-                            Locale.ROOT, "Aire d'un polygone %.2f m² < %s m²", area, format(threshold.getArea())
-                        );
-                    }
-                }
-            } else if (part instanceof LineString && threshold.getLength() >= 0) {
-                double length = GeometryLength.getPerimeter(part, projection);
-                if (length < threshold.getLength()) {
-                    return String.format(
-                        Locale.ROOT, "Longueur d'un linéaire %.2f m < %s m", length, format(threshold.getLength())
-                    );
-                }
-            }
+            // a single reprojection for all the measures of the part
+            metric = GeometryLength.toMeters(part, projection);
         } catch (Exception e) {
-            throw new RuntimeException("GeometryMinSizeValidator: unable to determine size of a geometry.", e);
+            // ex : coordinates out of the validity area of the projection (swapped axes...)
+            log.warn(MARKER, "Skip the size control of a geometry, unable to measure it : {}", e.getMessage());
+            return "";
+        }
+
+        if (checkPerimeter && metric.getLength() < threshold.getPerimeter()) {
+            return String.format(
+                Locale.ROOT, "Périmètre d'un polygone %.2f m < %s m", metric.getLength(),
+                format(threshold.getPerimeter())
+            );
+        }
+        if (checkArea && metric.getArea() < threshold.getArea()) {
+            return String.format(
+                Locale.ROOT, "Aire d'un polygone %.2f m² < %s m²", metric.getArea(), format(threshold.getArea())
+            );
+        }
+        if (checkLength && metric.getLength() < threshold.getLength()) {
+            return String.format(
+                Locale.ROOT, "Longueur d'un linéaire %.2f m < %s m", metric.getLength(),
+                format(threshold.getLength())
+            );
         }
         return "";
     }

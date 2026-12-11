@@ -112,6 +112,24 @@ public class Projection {
     }
 
     /**
+     * Get geotools CRS with the axis order of the geometries read by the validator
+     * (x = longitude, y = latitude), whatever the order declared by the CRS (ex :
+     * EPSG:4326 is latitude, longitude)
+     *
+     * @return
+     */
+    @JsonIgnore
+    public CoordinateReferenceSystem getLongitudeFirstCRS() {
+        try {
+            return CRS.decode(
+                StringUtils.isEmpty(codeGeotool) ? code : codeGeotool, true
+            );
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /**
      * Get SRID code (used in postgis command)
      *
      * TODO handle coordinate flip for postgis transform (EPSG:4326 is lat,lon for

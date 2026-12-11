@@ -1,5 +1,8 @@
 package fr.ign.validator.geometry;
 
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
@@ -21,6 +24,14 @@ import fr.ign.validator.model.Projection;
  *
  */
 public class GeometryLength {
+
+    private static final Map<String, Boolean> IN_METERS = new ConcurrentHashMap<>();
+
+    private static final Map<String, MathTransform> WGS84_TRANSFORMS = new ConcurrentHashMap<>();
+
+    private static final Map<String, MathTransform> LOCAL_TRANSFORMS = new ConcurrentHashMap<>();
+
+    private static final int MAX_CACHED_TRANSFORMS = 1000;
 
     /**
      * get perimeter in meter given the source projection
@@ -54,9 +65,10 @@ public class GeometryLength {
 
     /**
      * Get the geometry in a projection in meters (the geometry itself if the
-     * source projection is already in meters, a local projection otherwise)
+     * source projection is already in meters, a local projection otherwise), to
+     * measure it several times (getLength, getArea) with a single reprojection
      */
-    private static Geometry toMeters(Geometry geometry, Projection projection) throws MismatchedDimensionException,
+    public static Geometry toMeters(Geometry geometry, Projection projection) throws MismatchedDimensionException,
         FactoryException, TransformException {
         if (isProjectionInMeters(projection)) {
             return geometry;
@@ -84,21 +96,33 @@ public class GeometryLength {
     private static Geometry getLocalProjection(Geometry geometry, Projection sourceProjecion) throws FactoryException,
         MismatchedDimensionException, TransformException {
 
-        String format = "PROJCS[\"local transverse mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\","
-            + "SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0],"
-            + "UNIT[\"degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],"
-            + "PARAMETER[\"latitude_of_origin\",%s],PARAMETER[\"central_meridian\",%s],"
-            + "PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],"
-            + "PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1]]";
+        // the origin of the local projection is rounded (0.01 degree, about 1 km) to reuse the
+        // transform : building it costs about 10 ms, ie hours for millions of geometries
+        double latitude = Math.round(geometry.getCoordinates()[0].getY() * 100.0) / 100.0;
+        double longitude = Math.round(geometry.getCoordinates()[0].getX() * 100.0) / 100.0;
+        String key = sourceProjecion.getCode() + "|" + latitude + "|" + longitude;
 
-        String wkt = String.format(format, geometry.getCoordinates()[0].getY(), geometry.getCoordinates()[0].getX());
+        MathTransform mathTransform = LOCAL_TRANSFORMS.get(key);
+        if (mathTransform == null) {
+            String format = "PROJCS[\"local transverse mercator\",GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\","
+                + "SPHEROID[\"WGS 84\",6378137,298.257223563]],PRIMEM[\"Greenwich\",0],"
+                + "UNIT[\"degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],"
+                + "PARAMETER[\"latitude_of_origin\",%s],PARAMETER[\"central_meridian\",%s],"
+                + "PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",0],"
+                + "PARAMETER[\"false_northing\",0],UNIT[\"Meter\",1]]";
 
-        CoordinateReferenceSystem sourceCRS = sourceProjecion.getCRS();
-        CoordinateReferenceSystem targetCRS = CRS.parseWKT(wkt);
+            String wkt = String.format(Locale.ROOT, format, latitude, longitude);
 
-        MathTransform mathTransform = CRS.findMathTransform(sourceCRS, targetCRS);
-        Geometry transformed = JTS.transform(geometry, mathTransform);
-        return transformed;
+            CoordinateReferenceSystem sourceCRS = sourceProjecion.getLongitudeFirstCRS();
+            CoordinateReferenceSystem targetCRS = CRS.parseWKT(wkt);
+
+            mathTransform = CRS.findMathTransform(sourceCRS, targetCRS);
+            if (LOCAL_TRANSFORMS.size() >= MAX_CACHED_TRANSFORMS) {
+                LOCAL_TRANSFORMS.clear();
+            }
+            LOCAL_TRANSFORMS.put(key, mathTransform);
+        }
+        return JTS.transform(geometry, mathTransform);
     }
 
     /**
@@ -114,12 +138,14 @@ public class GeometryLength {
     private static Geometry getWGS84Projection(Geometry geometry, Projection sourceProjection) throws FactoryException,
         MismatchedDimensionException, TransformException {
 
-        CoordinateReferenceSystem sourceCRS = sourceProjection.getCRS();
-        CoordinateReferenceSystem targetCRS = ProjectionList.getCRS84().getCRS();
-
-        MathTransform mathTransform = CRS.findMathTransform(sourceCRS, targetCRS);
-        Geometry transformed = JTS.transform(geometry, mathTransform);
-        return transformed;
+        MathTransform mathTransform = WGS84_TRANSFORMS.get(sourceProjection.getCode());
+        if (mathTransform == null) {
+            CoordinateReferenceSystem sourceCRS = sourceProjection.getLongitudeFirstCRS();
+            CoordinateReferenceSystem targetCRS = ProjectionList.getCRS84().getCRS();
+            mathTransform = CRS.findMathTransform(sourceCRS, targetCRS);
+            WGS84_TRANSFORMS.put(sourceProjection.getCode(), mathTransform);
+        }
+        return JTS.transform(geometry, mathTransform);
     }
 
     /**
@@ -131,6 +157,11 @@ public class GeometryLength {
      * @return
      */
     private static boolean isProjectionInMeters(Projection projection) {
+        // the WKT of the CRS is costly : decided once by projection
+        return IN_METERS.computeIfAbsent(projection.getCode(), code -> computeIsProjectionInMeters(projection));
+    }
+
+    private static boolean computeIsProjectionInMeters(Projection projection) {
 
         if (CRS.getMapProjection(projection.getCRS()) == null) {
             return false;

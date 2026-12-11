@@ -119,4 +119,23 @@ public class GeometryMinSizeValidatorTest {
         assertCounts(0, 0);
     }
 
+    @Test
+    public void testUnmeasurableGeometryDoesNotStopTheValidation() {
+        // longitude 2 / latitude 48 read as latitude 2 / longitude 48 : far from the validity area
+        // of the local projection ; the control is skipped, no exception
+        context.setProjection(ProjectionList.getInstance().findByCode("EPSG:4326"));
+        validate("POLYGON((2.0 -160.0, 2.0 -159.9, 2.1 -159.9, 2.1 -160.0, 2.0 -160.0))");
+        assertCounts(0, 0);
+    }
+
+    @Test
+    public void testLatitudeLongitudeCrsReadAsLongitudeLatitude() {
+        // EPSG:4326 declares latitude, longitude but the geometries are read as x = longitude, y = latitude
+        context.setProjection(ProjectionList.getInstance().findByCode("EPSG:4326"));
+        validate("POLYGON((2.0 48.0, 2.0 48.000036, 2.000054 48.000036, 2.000054 48.0, 2.0 48.0))"); // 16 m²
+        assertCounts(1, 0);
+        validate("POLYGON((2.0 48.0, 2.0 48.001, 2.001 48.001, 2.001 48.0, 2.0 48.0))"); // about 7 000 m²
+        assertCounts(1, 0);
+    }
+
 }
