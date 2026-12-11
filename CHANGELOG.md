@@ -4,6 +4,7 @@
 
 ### v4.7.0 - Behavior changes
 
+* v4.7.4 - Option `--min-size-tolerance "[[warnPerimeter,warnLength,warnArea], [errPerimeter,errLength,errArea]]"` : detection of micro-geometries (perimeter of a polygon and length of a line in meters, area of a polygon in square meters, whatever the projection, `-1` disables a threshold), as required by the PPR and Carto DI standards. New error codes `ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING` and `ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR`
 * v4.7.3 - **Breaking change** : the geometry complexity check moves from the CNIG plugin to validator-core, it is available with any plugin (DGPR, PCRS...) or without plugin. Option `--complexity-tolerance` (the former name `--cnig-complexity-tolerance` is still accepted, deprecated). Error codes renamed `CNIG_GEOMETRY_COMPLEXITY_WARNING` -> `ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING` and `CNIG_GEOMETRY_COMPLEXITY_ERROR` -> `ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR` (typo "compléxité" fixed in their messages)
 * v4.7.2 - **Breaking change** : Java 21 or above is required to run `validator-cli.jar` (compiled for Java 21 instead of Java 17, `UnsupportedClassVersionError` with Java 17), as gpu-site. CI tests Java 21 and 25
 * v4.7.2 - Constraint `enumSeparator` (ex : `","`) allowing several values of the `enum` list in a String attribute (ex : `PROPANE,BUTANE`), each value is checked as is (no trim : `PROPANE, BUTANE` is rejected), `ATTRIBUTE_UNEXPECTED_VALUE` reports the invalid value only

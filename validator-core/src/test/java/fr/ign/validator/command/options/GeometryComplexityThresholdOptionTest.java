@@ -130,4 +130,24 @@ public class GeometryComplexityThresholdOptionTest {
         GeometryComplexityThresholdOption.parseCustomOptions(commandLine);
     }
 
+
+    private void parse(String value) throws ParseException {
+        GeometryComplexityThresholdOption.parseCustomOptions(parser.parse(options, new String[] { "--complexity-tolerance", value }));
+    }
+
+    @Test(expected = ParseException.class)
+    public void testNaN() throws ParseException {
+        parse("[[-1, 600, 500, NaN, 50000], [200000, 3000, 2000, 10, 50005]]");
+    }
+
+    @Test(expected = ParseException.class)
+    public void testFractionalCount() throws ParseException {
+        parse("[[-1, 600.5, 500, 0.1, 50000], [200000, 3000, 2000, 10, 50005]]");
+    }
+
+    @Test(expected = ParseException.class)
+    public void testCountOutOfIntRange() throws ParseException {
+        parse("[[-1, 600, 500, 0.1, 50000], [200000000000, 3000, 2000, 10, 50005]]");
+    }
+
 }

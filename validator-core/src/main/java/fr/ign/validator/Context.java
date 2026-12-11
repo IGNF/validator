@@ -30,6 +30,7 @@ import fr.ign.validator.error.ErrorScope;
 import fr.ign.validator.error.ValidatorError;
 import fr.ign.validator.exception.ValidatorFatalError;
 import fr.ign.validator.geometry.GeometryComplexityThreshold;
+import fr.ign.validator.geometry.GeometryMinSizeThreshold;
 import fr.ign.validator.geometry.ProjectionList;
 import fr.ign.validator.info.TableStatsCache;
 import fr.ign.validator.model.AttributeType;
@@ -49,6 +50,7 @@ import fr.ign.validator.report.ReportBuilder;
 import fr.ign.validator.string.StringFixer;
 import fr.ign.validator.validation.Validatable;
 import fr.ign.validator.validation.attribute.GeometryComplexityValidator;
+import fr.ign.validator.validation.attribute.GeometryMinSizeValidator;
 
 /**
  *
@@ -180,6 +182,11 @@ public class Context {
     private GeometryComplexityThreshold complexityThreshold;
 
     /**
+     * Thresholds to detect too small geometries (--min-size-tolerance)
+     */
+    private GeometryMinSizeThreshold minSizeThreshold;
+
+    /**
      * Document geometry declared in validation command
      */
     private Geometry documentEmprise;
@@ -264,6 +271,8 @@ public class Context {
 
         // Geometry complexity thresholds (--complexity-tolerance)
         addListener(new GeometryComplexityValidator());
+        // Geometry minimal size thresholds (--min-size-tolerance)
+        addListener(new GeometryMinSizeValidator());
 
         // generate CSV
         addListener(new NormalizePostProcess());
@@ -904,6 +913,14 @@ public class Context {
 
     public void setComplexityThreshold(GeometryComplexityThreshold complexityThreshold) {
         this.complexityThreshold = complexityThreshold;
+    }
+
+    public GeometryMinSizeThreshold getMinSizeThreshold() {
+        return minSizeThreshold;
+    }
+
+    public void setMinSizeThreshold(GeometryMinSizeThreshold minSizeThreshold) {
+        this.minSizeThreshold = minSizeThreshold;
     }
 
     public boolean isEnableConditions() {

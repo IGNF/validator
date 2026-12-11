@@ -25,6 +25,7 @@ import fr.ign.validator.Context;
 import fr.ign.validator.Version;
 import fr.ign.validator.command.options.DocumentEmpriseOption;
 import fr.ign.validator.command.options.GeometryComplexityThresholdOption;
+import fr.ign.validator.command.options.GeometryMinSizeThresholdOption;
 import fr.ign.validator.command.options.OutputProjectionOption;
 import fr.ign.validator.command.options.StringFixerOptions;
 import fr.ign.validator.command.options.ValidationDirectoryOption;
@@ -33,6 +34,7 @@ import fr.ign.validator.error.CoreErrorCodes;
 import fr.ign.validator.exception.ModelNotFoundException;
 import fr.ign.validator.exception.PluginNotFoundException;
 import fr.ign.validator.geometry.GeometryComplexityThreshold;
+import fr.ign.validator.geometry.GeometryMinSizeThreshold;
 import fr.ign.validator.geometry.GeometryReader;
 import fr.ign.validator.geometry.ProjectionList;
 import fr.ign.validator.io.ModelReader;
@@ -170,6 +172,11 @@ public class DocumentValidatorCommand extends AbstractCommand {
     protected GeometryComplexityThreshold complexityThreshold;
 
     /**
+     * option - thresholds to detect too small geometries
+     */
+    protected GeometryMinSizeThreshold minSizeThreshold;
+
+    /**
      * Option - Geometry of the document emprise to detect outside emprise
      * geometries
      */
@@ -230,6 +237,7 @@ public class DocumentValidatorCommand extends AbstractCommand {
          * plugin-cnig options
          */
         GeometryComplexityThresholdOption.buildOptions(options);
+        GeometryMinSizeThresholdOption.buildOptions(options);
         DocumentEmpriseOption.buildOptions(options);
 
         /*
@@ -276,6 +284,7 @@ public class DocumentValidatorCommand extends AbstractCommand {
          * plugin-cnig options
          */
         this.complexityThreshold = GeometryComplexityThresholdOption.parseCustomOptions(commandLine);
+        this.minSizeThreshold = GeometryMinSizeThresholdOption.parseCustomOptions(commandLine);
         this.documentEmprise = DocumentEmpriseOption.parseCustomOptions(commandLine);
 
         /*
@@ -337,6 +346,7 @@ public class DocumentValidatorCommand extends AbstractCommand {
          * plugin-cnig options
          */
         context.setComplexityThreshold(complexityThreshold);
+        context.setMinSizeThreshold(minSizeThreshold);
         context.setDocumentEmprise(documentEmprise);
 
         /*

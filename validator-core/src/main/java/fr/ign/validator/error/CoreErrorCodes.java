@@ -244,6 +244,16 @@ public class CoreErrorCodes {
         "ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR"
     );
 
+    /**
+     * Report geometry smaller than the minimal size (see --min-size-tolerance)
+     */
+    public static final ErrorCode ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING = ErrorCode.valueOf(
+        "ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING"
+    );
+    public static final ErrorCode ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR = ErrorCode.valueOf(
+        "ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR"
+    );
+
     public static final ErrorCode ATTRIBUTE_PATH_NOT_FOUND = ErrorCode.valueOf("ATTRIBUTE_PATH_NOT_FOUND");
     public static final ErrorCode ATTRIBUTE_FILE_NOT_FOUND = ErrorCode.valueOf("ATTRIBUTE_FILE_NOT_FOUND");
 

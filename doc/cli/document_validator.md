@@ -45,6 +45,7 @@ La liste ci-dessous correspond à la sortie de `--help`, regroupée par usage. L
 | `--flat`                           | Ignore la hiérarchie de dossiers : les fichiers sont associés aux modèles par leur nom et non par leur chemin.                    |
 | `--enable-conditions`              | Active les [conditions SQL](../document_model.md) des modèles de table. Désactivé par défaut (risque d'injection SQL : à réserver aux modèles de confiance). |
 | `--plugins <LISTE>`                | Plugins chargés pour la validation, séparés par des virgules (ex : `CNIG`).                                                        |
+| `--min-size-tolerance <SEUILS>`  | Seuils de taille minimale des géométries (micro-géométries), quel que soit le plugin (voir [plus bas](#seuils-de-taille-minimale-des-géométries)). |
 | `--complexity-tolerance <SEUILS>`  | Seuils de détection des géométries complexes, quel que soit le plugin (voir [plus bas](#seuils-de-complexité-géométrique)). Ancien nom accepté : `--cnig-complexity-tolerance` *[déprécié]*. |
 
 ### Correction des chaînes de caractères
@@ -119,6 +120,20 @@ L'option `complexity-tolerance` (ancien nom : `cnig-complexity-tolerance`, toujo
 * *Nombre de sommets d'une ligne ou d'un anneau à partir duquel sa densité est contrôlée*
 
 Le premier groupe lève un avertissement (`ATTRIBUTE_GEOMETRY_COMPLEXITY_WARNING`), le second une erreur (`ATTRIBUTE_GEOMETRY_COMPLEXITY_ERROR`). Un nombre maximum (sommets, parties, anneaux) à `-1` est désactivé.
+
+## Seuils de taille minimale des géométries
+
+L'option `min-size-tolerance` active la détection des micro-géométries, quel que soit le plugin. Sans cette option, le contrôle n'est pas réalisé. Elle attend deux groupes de 3 *seuils*, au format `"[[a,b,c], [a,b,c]]"` (une virgule **et une espace** entre les deux groupes) :
+
+* *Périmètre minimal d'un polygone (m)*
+* *Longueur minimale d'un linéaire (m)*
+* *Aire minimale d'un polygone (m²)*
+
+Le premier groupe lève un avertissement (`ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING`), le second une erreur (`ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR`). Un seuil à `-1` est désactivé. Les mesures sont en mètres quelle que soit la projection des données. Chaque partie d'une géométrie multiple est contrôlée séparément, les points sont ignorés.
+
+Les valeurs doivent être des nombres finis (`NaN` et `Infinity` sont refusés, ainsi que les groupes incomplets ou les valeurs vides) : une valeur invalide arrête la commande avec un message explicite. Il en est de même pour `complexity-tolerance`, dont les seuils de nombre de sommets, de parties, d'anneaux et de sommets par ligne doivent aussi être des entiers (dans l'intervalle d'un entier 32 bits).
+
+Exemples : standard PPR `"[[-1,-1,-1], [1,1,25]]"`, Carto DI `"[[-1,5,100], [-1,1,25]]"`.
 
 ## Options du plugin CNIG
 

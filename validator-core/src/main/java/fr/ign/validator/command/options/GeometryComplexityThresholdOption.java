@@ -1,9 +1,5 @@
 package fr.ign.validator.command.options;
 
-import java.util.regex.MatchResult;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
@@ -25,8 +21,6 @@ public class GeometryComplexityThresholdOption {
      * Former name of the option (CNIG plugin), still accepted.
      */
     private static final String LEGACY_OPTION_NAME = "cnig-complexity-tolerance";
-
-    private static final String REGEX_TRESHHOLD = "\\[\\[(.*]*)], \\[(.*]*)]]";
 
     private GeometryComplexityThresholdOption() {
         // disabled
@@ -80,62 +74,16 @@ public class GeometryComplexityThresholdOption {
 
         String parsedOption = (String) commandLine.getParsedOptionValue(optionName);
 
-        Pattern regexp = Pattern.compile(REGEX_TRESHHOLD); // NOSONAR
-
-        Matcher matcher = regexp.matcher(parsedOption);
-        if (!matcher.find()) {
-            String message = String.format(
-                "Invalid threshold format, %1s given for %1s",
-                parsedOption, optionName
-            );
-            throw new ParseException(message);
-        }
-
-        MatchResult result = matcher.toMatchResult();
-
-        Double[] warningParameters = parseParameters(result.group(1).split(","));
-        Double[] errorParameters = parseParameters(result.group(2).split(","));
-
-        if (warningParameters == null || errorParameters == null) {
-            String message = String.format(
-                "Invalid threshold format, %1s given for %1s",
-                parsedOption, optionName
-            );
-            throw new ParseException(message);
-        }
-
-        return new GeometryComplexityThreshold(
-            new GeometryThreshold(
-                warningParameters[0].intValue(), warningParameters[1].intValue(),
-                warningParameters[2].intValue(), warningParameters[3],
-                warningParameters[4].intValue()
-            ),
-            new GeometryThreshold(
-                errorParameters[0].intValue(), errorParameters[1].intValue(),
-                errorParameters[2].intValue(), errorParameters[3],
-                errorParameters[4].intValue()
-            )
+        // point, part, ring (whole numbers), density, ring point (whole number)
+        double[][] groups = ThresholdOptionParser.parseGroups(
+            parsedOption, optionName, 5, new boolean[] { true, true, true, false, true }
         );
+
+        return new GeometryComplexityThreshold(toThreshold(groups[0]), toThreshold(groups[1]));
     }
 
-    private static Double[] parseParameters(String[] params) {
-        Double[] parameters = new Double[5];
-
-        if (params.length != 5) {
-            return null;
-        }
-
-        try {
-            parameters[0] = Double.parseDouble(params[0].trim());
-            parameters[1] = Double.parseDouble(params[1].trim());
-            parameters[2] = Double.parseDouble(params[2].trim());
-            parameters[3] = Double.parseDouble(params[3].trim());
-            parameters[4] = Double.parseDouble(params[4].trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-
-        return parameters;
+    private static GeometryThreshold toThreshold(double[] values) {
+        return new GeometryThreshold((int) values[0], (int) values[1], (int) values[2], values[3], (int) values[4]);
     }
 
 }

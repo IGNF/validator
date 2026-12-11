@@ -244,6 +244,18 @@
 		"documentation": "La complexité géométrique dépasse les seuils tolérés (option --complexity-tolerance)."
 	},
 	{
+		"name": "ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING",
+		"level": "WARNING",
+		"message": "La géométrie est de très petite taille. {TYPE_ERROR}.",
+		"documentation": "Un périmètre, une longueur ou une aire est inférieur au seuil d'avertissement (option --min-size-tolerance)."
+	},
+	{
+		"name": "ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR",
+		"level": "ERROR",
+		"message": "La géométrie est trop petite. {TYPE_ERROR}.",
+		"documentation": "Un périmètre, une longueur ou une aire est inférieur au seuil de rejet (option --min-size-tolerance)."
+	},
+	{
 		"name": "ATTRIBUTE_PATH_NOT_FOUND",
 		"level": "ERROR",
 		"message": "Le chemin ({VALUE}) renseigné renvoie vers un document absent du dossier.",

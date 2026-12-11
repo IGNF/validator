@@ -34,8 +34,32 @@ public class GeometryLength {
      */
     public static double getPerimeter(Geometry geometry, Projection projection) throws MismatchedDimensionException,
         FactoryException, TransformException {
+        return toMeters(geometry, projection).getLength();
+    }
+
+    /**
+     * get area in square meter given the source projection
+     *
+     * @param geometry
+     * @param projection
+     * @return
+     * @throws MismatchedDimensionException
+     * @throws FactoryException
+     * @throws TransformException
+     */
+    public static double getArea(Geometry geometry, Projection projection) throws MismatchedDimensionException,
+        FactoryException, TransformException {
+        return toMeters(geometry, projection).getArea();
+    }
+
+    /**
+     * Get the geometry in a projection in meters (the geometry itself if the
+     * source projection is already in meters, a local projection otherwise)
+     */
+    private static Geometry toMeters(Geometry geometry, Projection projection) throws MismatchedDimensionException,
+        FactoryException, TransformException {
         if (isProjectionInMeters(projection)) {
-            return geometry.getLength();
+            return geometry;
         }
 
         Geometry wgs84Geom = geometry;
@@ -44,9 +68,7 @@ public class GeometryLength {
             wgs84Geom = getWGS84Projection(geometry, projection);
         }
 
-        Geometry transformed = getLocalProjection(wgs84Geom, projection);
-
-        return transformed.getLength();
+        return getLocalProjection(wgs84Geom, projection);
     }
 
     /**
