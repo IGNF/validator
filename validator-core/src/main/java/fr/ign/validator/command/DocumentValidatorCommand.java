@@ -26,6 +26,7 @@ import fr.ign.validator.Version;
 import fr.ign.validator.command.options.DocumentEmpriseOption;
 import fr.ign.validator.command.options.GeometryComplexityThresholdOption;
 import fr.ign.validator.command.options.GeometryMinSizeThresholdOption;
+import fr.ign.validator.command.options.ModelDefaultOptions;
 import fr.ign.validator.command.options.OutputProjectionOption;
 import fr.ign.validator.command.options.StringFixerOptions;
 import fr.ign.validator.command.options.ValidationDirectoryOption;
@@ -380,6 +381,16 @@ public class DocumentValidatorCommand extends AbstractCommand {
     private void validateDocument(Context context) throws Exception {
         try {
             DocumentModel documentModel = loadDocumentModel();
+
+            // options of the model, if not given on the command line
+            for (String name : ModelDefaultOptions.apply(context, documentModel.getDefaultOptions())) {
+                context.report(
+                    context.createError(CoreErrorCodes.VALIDATOR_INFO).setMessageParam(
+                        "MESSAGE",
+                        "Option par défaut du modèle : " + name + " " + documentModel.getDefaultOptions().get(name)
+                    )
+                );
+            }
 
             context.report(
                 context.createError(CoreErrorCodes.VALIDATOR_INFO).setMessageParam(

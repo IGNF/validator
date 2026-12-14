@@ -135,6 +135,27 @@ Les valeurs doivent être des nombres finis (`NaN` et `Infinity` sont refusés, 
 
 Exemples : standard PPR `"[[-1,-1,-1], [1,1,25]]"`, Carto DI `"[[-1,5,100], [-1,1,25]]"`.
 
+## Options par défaut d'un modèle
+
+Un modèle (`files.json`) peut déclarer des valeurs par défaut pour certaines options, dans la propriété `defaultOptions`. Les valeurs sont écrites comme en ligne de commande :
+
+```json
+{
+  "name": "cnig_PPR_v1.0_geopackage",
+  "defaultOptions": {
+    "complexity-tolerance": "[[50000, 500, 500, 0.1, 50000], [200000, 1000, 1000, 1, 50000]]",
+    "min-size-tolerance": "[[-1, -1, -1], [1, 1, 25]]"
+  },
+  "files": []
+}
+```
+
+* Une option donnée en ligne de commande est **prioritaire** : la valeur du modèle n'est utilisée que si l'option est absente.
+* Options reconnues : `complexity-tolerance` et `min-size-tolerance`. Une autre option est ignorée avec un avertissement dans les logs (un modèle peut être écrit pour un validateur plus récent).
+* Les valeurs sont contrôlées comme sur la ligne de commande : une valeur invalide arrête la validation avec un message qui nomme l'option.
+* Chaque option appliquée est indiquée dans le rapport (`VALIDATOR_INFO`, « Option par défaut du modèle : … »).
+* Un validateur plus ancien ignore la propriété (les propriétés inconnues d'un modèle sont ignorées) : le modèle reste utilisable, sans ces valeurs.
+
 ## Options du plugin CNIG
 
 Les contrôles spécifiques aux plugins sont contrôlés par des paramètres en entrée de validation. Pour la ligne de commande `document_validator` le plugin CNIG utilise les paramètres suivants :

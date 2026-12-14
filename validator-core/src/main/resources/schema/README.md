@@ -30,6 +30,7 @@ Le concept de [Document.json](Document.json) est utilisé pour modéliser un dos
 | `document.description` | `string`              | La description du modèle                                |      N      |   4.0   |
 | `document.files`       | `File[]`              | La liste des fichiers attendus dans le dossier          |      O      |   4.0   |
 | `document.constraints` | `DocumentConstraints` | Contraintes au niveau du document                       |      N      |   4.0   |
+| `document.defaultOptions` | `object` | Valeurs par défaut des options de validation (ex : `min-size-tolerance`), l'option de la ligne de commande est prioritaire |      N      |   4.7.5   |
 | `document.codes`       | `StaticTable[]`       | Les [tables statiques](#tables-statiques) (listes de codes) : `name`, `title`, `data` |      N      |   4.0   |
 
 ### DocumentConstraints

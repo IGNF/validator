@@ -27,6 +27,26 @@
       "title": "Description",
       "description": "Description du modèle (ex : Standard CNIG PLU 2017)"
     },
+    "defaultOptions": {
+      "type": "object",
+      "title": "Options par défaut",
+      "description": "Valeurs par défaut des options de validation, écrites comme en ligne de commande (ex : \"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"). Une option donnée en ligne de commande est prioritaire. Options reconnues : complexity-tolerance, min-size-tolerance (les autres sont ignorées).",
+      "properties": {
+        "complexity-tolerance": {
+          "type": "string",
+          "description": "Seuils de complexité des géométries : [[a, b, c, d, e], [a, b, c, d, e]] (avertissement puis erreur)",
+          "pattern": "^\\[\\s*\\[[^\\[\\]]+\\]\\s*,\\s*\\[[^\\[\\]]+\\]\\s*\\]$"
+        },
+        "min-size-tolerance": {
+          "type": "string",
+          "description": "Seuils de taille minimale des géométries : [[périmètre, longueur, aire], [périmètre, longueur, aire]] (avertissement puis erreur)",
+          "pattern": "^\\[\\s*\\[[^\\[\\]]+\\]\\s*,\\s*\\[[^\\[\\]]+\\]\\s*\\]$"
+        }
+      },
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "constraints": {
       "$ref": "#/definitions/DocumentConstraints"
     },

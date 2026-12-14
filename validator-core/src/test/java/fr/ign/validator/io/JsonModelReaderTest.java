@@ -510,4 +510,32 @@ public class JsonModelReaderTest {
         );
     }
 
+
+    @Test
+    public void testLoadDefaultOptions() throws Exception {
+        File modelFolder = folder.newFolder("model-default-options");
+        File file = new File(modelFolder, "files.json");
+        FileUtils.writeStringToFile(
+            file,
+            "{\"name\": \"test\", \"files\": [], \"defaultOptions\": {\"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"}}",
+            StandardCharsets.UTF_8
+        );
+
+        DocumentModel documentModel = new JsonModelReader().loadDocumentModel(file.toURI().toURL());
+
+        assertEquals(1, documentModel.getDefaultOptions().size());
+        assertEquals("[[-1, -1, -1], [1, 1, 25]]", documentModel.getDefaultOptions().get("min-size-tolerance"));
+    }
+
+    @Test
+    public void testNoDefaultOptions() throws Exception {
+        File modelFolder = folder.newFolder("model-no-default-options");
+        File file = new File(modelFolder, "files.json");
+        FileUtils.writeStringToFile(file, "{\"name\": \"test\", \"files\": []}", StandardCharsets.UTF_8);
+
+        DocumentModel documentModel = new JsonModelReader().loadDocumentModel(file.toURI().toURL());
+
+        assertTrue(documentModel.getDefaultOptions().isEmpty());
+    }
+
 }

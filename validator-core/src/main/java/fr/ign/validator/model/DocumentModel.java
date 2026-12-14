@@ -2,7 +2,9 @@ package fr.ign.validator.model;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -52,6 +54,12 @@ public class DocumentModel implements Model {
     private DocumentConstraints constraints = new DocumentConstraints();
 
     /**
+     * Default values of the validation options (by option name, written as on the
+     * command line), used if the option is not given (ex : min-size-tolerance)
+     */
+    private Map<String, String> defaultOptions = new LinkedHashMap<>();
+
+    /**
      * The list of validators on the Document
      */
     private List<Validator<Document>> validators = new ArrayList<Validator<Document>>();
@@ -91,6 +99,14 @@ public class DocumentModel implements Model {
      */
     public void setName(String name) {
         this.name = name;
+    }
+
+    public Map<String, String> getDefaultOptions() {
+        return defaultOptions;
+    }
+
+    public void setDefaultOptions(Map<String, String> defaultOptions) {
+        this.defaultOptions = defaultOptions == null ? new LinkedHashMap<>() : defaultOptions;
     }
 
     public DocumentConstraints getConstraints() {
