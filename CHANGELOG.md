@@ -4,6 +4,7 @@
 
 ### v4.7.0 - Behavior changes
 
+* v4.7.5 - Mandatory tables of a multi-table file (GeoPackage) : the GeoPackage system tables (`gpkg_*`) are ignored, GDAL doesn't list them as layers so a valid GeoPackage was reported with `MULTITABLE_MISSING_MANDATORY` for `gpkg_contents`, `gpkg_spatial_ref_sys`...
 * v4.7.5 - Option `--min-size-tolerance "[[warnPerimeter,warnLength,warnArea], [errPerimeter,errLength,errArea]]"` : detection of micro-geometries (perimeter of a polygon and length of a line in meters, area of a polygon in square meters, whatever the projection, `-1` disables a threshold), as required by the PPR and Carto DI standards. New error codes `ATTRIBUTE_GEOMETRY_MIN_SIZE_WARNING` and `ATTRIBUTE_GEOMETRY_MIN_SIZE_ERROR`
 * v4.7.5 - Property `defaultOptions` of a model (`files.json`) : default values of the validation options (`complexity-tolerance`, `min-size-tolerance`, `plugins`, `encoding`, `string-all`, `dgpr-tolerance`, `dgpr-simplify`, `dgpr-skip-inclusion`, `dgpr-skip-graph-topology`), written as on the command line and used if the option is not given (the command line has priority). An invalid value stops the validation, an unknown option is ignored, each applied option is reported (`VALIDATOR_INFO`). An older validator ignores the property
 * v4.7.5 - Option `--plugins NONE` : no plugin (needed to override the `plugins` default option of a model). `NONE` can't be mixed with other names

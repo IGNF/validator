@@ -94,13 +94,22 @@ public class MultiTableFile extends DocumentFile {
     }
 
     /**
+     * GeoPackage system tables (gpkg_contents, gpkg_spatial_ref_sys...) : GDAL does
+     * not list them as layers, so their absence can't be detected (they are always
+     * present in a valid GeoPackage). They are ignored by the mandatory control.
+     */
+    static boolean isGeopackageSystemTable(String tableName) {
+        return tableName != null && tableName.regionMatches(true, 0, "gpkg_", 0, 5);
+    }
+
+    /**
      * Report missing tables according to the mandatory mode of table models.
      */
     private void validateMandatoryTables(Context context, MultiTableReader reader) throws IOException {
         List<String> tableNames = reader.getTableNames();
         for (EmbeddedTableModel tableModel : fileModel.getTableModels()) {
             MandatoryMode mode = tableModel.getEffectiveMandatory();
-            if (mode == MandatoryMode.OPTIONAL) {
+            if (mode == MandatoryMode.OPTIONAL || isGeopackageSystemTable(tableModel.getName())) {
                 continue;
             }
             boolean found = false;
