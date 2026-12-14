@@ -957,6 +957,10 @@ public class DocumentValidatorCommand extends AbstractCommand {
             if (!ModelDefaultOptions.COMMAND_OPTIONS.contains(name) || givenOptions.contains(name)) {
                 continue;
             }
+            // any string-* option of the command line replaces the string fixing of the model
+            if ("string-all".equals(name) && givenOptions.stream().anyMatch(o -> o.startsWith("string-"))) {
+                continue;
+            }
             if (value == null) {
                 throw new ParseException(String.format("Invalid default option %s : no value", name));
             }
@@ -974,6 +978,15 @@ public class DocumentValidatorCommand extends AbstractCommand {
                 } catch (Exception e) {
                     throw new ParseException(
                         "Invalid default option encoding : '" + value + "' (charset not found)"
+                    );
+                }
+                break;
+            case "string-all":
+                try {
+                    this.stringFixer = StringFixer.createFullStringFixer(Charset.forName(value.trim()));
+                } catch (Exception e) {
+                    throw new ParseException(
+                        "Invalid default option string-all : '" + value + "' (charset not found)"
                     );
                 }
                 break;

@@ -151,7 +151,7 @@ Un modèle (`files.json`) peut déclarer des valeurs par défaut pour certaines 
 ```
 
 * Une option donnée en ligne de commande est **prioritaire** : la valeur du modèle n'est utilisée que si l'option est absente.
-* Options reconnues : `complexity-tolerance`, `min-size-tolerance`, `plugins`, `encoding`, `dgpr-tolerance`, `dgpr-simplify`, `dgpr-skip-inclusion` et `dgpr-skip-graph-topology` (les deux dernières valent `"true"` ou `"false"`). Une autre option est ignorée avec un avertissement dans les logs (un modèle peut être écrit pour un validateur plus récent).
+* Options reconnues : `complexity-tolerance`, `min-size-tolerance`, `plugins`, `encoding`, `string-all`, `dgpr-tolerance`, `dgpr-simplify`, `dgpr-skip-inclusion` et `dgpr-skip-graph-topology` (les deux dernières valent `"true"` ou `"false"`). Une autre option est ignorée avec un avertissement dans les logs (un modèle peut être écrit pour un validateur plus récent).
 * Les valeurs sont contrôlées comme sur la ligne de commande : une valeur invalide arrête la validation avec un message qui nomme l'option.
 * Chaque option appliquée est indiquée dans le rapport (`VALIDATOR_INFO`, « Option par défaut du modèle : … »).
 * `plugins` : noms séparés par des virgules (`"CNIG"`). `--plugins` en ligne de commande **remplace** la valeur du modèle ; `--plugins NONE` (insensible à la casse) désactive les plugins du modèle, `NONE` est refusé avec d'autres noms et dans un modèle. Un plugin inconnu dans le modèle arrête la validation. Le modèle est lu avant la mise en place des plugins.

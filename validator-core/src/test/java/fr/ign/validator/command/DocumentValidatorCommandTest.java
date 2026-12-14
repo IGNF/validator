@@ -76,9 +76,22 @@ public class DocumentValidatorCommandTest {
     }
 
     @Test
+    public void testStringAllOfTheModel() throws ParseException {
+        DocumentValidatorCommand command = new DocumentValidatorCommand();
+        assertEquals(Collections.singletonList("string-all"), command.applyModelDefaultOptions(options("string-all", "LATIN1")));
+        assertTrue(command.stringFixer.isUtf8Fixed());
+
+        // a string-* option of the command line wins
+        DocumentValidatorCommand given = new DocumentValidatorCommand();
+        given.givenOptions.add("string-escape-controls");
+        assertTrue(given.applyModelDefaultOptions(options("string-all", "LATIN1")).isEmpty());
+        assertEquals(false, given.stringFixer.isUtf8Fixed());
+    }
+
+    @Test
     public void testInvalidDefaultOptions() {
         String[][] invalids = {
-            { "encoding", "NOPE" }, { "dgpr-tolerance", "abc" }, { "dgpr-tolerance", "NaN" },
+            { "encoding", "NOPE" }, { "string-all", "NOPE" }, { "dgpr-tolerance", "abc" }, { "dgpr-tolerance", "NaN" },
             { "dgpr-skip-inclusion", "yes" }, { "plugins", "NONE" }
         };
         for (String[] invalid : invalids) {

@@ -41,7 +41,7 @@ public class ModelDefaultOptions {
     public static final Set<String> COMMAND_OPTIONS = Collections.unmodifiableSet(
         new HashSet<>(
             Arrays.asList(
-                "plugins", "encoding", "dgpr-tolerance", "dgpr-simplify", "dgpr-skip-inclusion",
+                "plugins", "encoding", "string-all", "dgpr-tolerance", "dgpr-simplify", "dgpr-skip-inclusion",
                 "dgpr-skip-graph-topology"
             )
         )

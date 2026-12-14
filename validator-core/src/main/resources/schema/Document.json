@@ -30,7 +30,7 @@
     "defaultOptions": {
       "type": "object",
       "title": "Options par défaut",
-      "description": "Valeurs par défaut des options de validation, écrites comme en ligne de commande (ex : \"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"). Une option donnée en ligne de commande est prioritaire. Options reconnues : complexity-tolerance, min-size-tolerance, plugins, encoding, dgpr-tolerance, dgpr-simplify, dgpr-skip-inclusion, dgpr-skip-graph-topology (les autres sont ignorées).",
+      "description": "Valeurs par défaut des options de validation, écrites comme en ligne de commande (ex : \"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"). Une option donnée en ligne de commande est prioritaire. Options reconnues : complexity-tolerance, min-size-tolerance, plugins, encoding, string-all, dgpr-tolerance, dgpr-simplify, dgpr-skip-inclusion, dgpr-skip-graph-topology (les autres sont ignorées).",
       "properties": {
         "complexity-tolerance": {
           "type": "string",
@@ -49,6 +49,10 @@
         "encoding": {
           "type": "string",
           "description": "Encodage des données (ex : UTF-8, LATIN1), remplacé par celui de la fiche de métadonnées si elle en déclare un"
+        },
+        "string-all": {
+          "type": "string",
+          "description": "Correction des chaînes de caractères pour un jeu de caractères (ex : LATIN1), comme --string-all. Remplacée par toute option --string-* de la ligne de commande."
         },
         "dgpr-tolerance": {
           "type": "string",
