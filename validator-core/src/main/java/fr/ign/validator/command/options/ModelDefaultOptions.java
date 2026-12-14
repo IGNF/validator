@@ -1,8 +1,12 @@
 package fr.ign.validator.command.options;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import org.apache.commons.cli.CommandLine;
@@ -29,6 +33,19 @@ public class ModelDefaultOptions {
 
     public static final Logger log = LogManager.getRootLogger();
     public static final Marker MARKER = MarkerManager.getMarker("ModelDefaultOptions");
+
+    /**
+     * Options that are not stored in the {@link Context} but in the command (they
+     * are applied by DocumentValidatorCommand, before the context is configured)
+     */
+    public static final Set<String> COMMAND_OPTIONS = Collections.unmodifiableSet(
+        new HashSet<>(
+            Arrays.asList(
+                "plugins", "encoding", "dgpr-tolerance", "dgpr-simplify", "dgpr-skip-inclusion",
+                "dgpr-skip-graph-topology"
+            )
+        )
+    );
 
     private ModelDefaultOptions() {
         // disabled
@@ -67,6 +84,9 @@ public class ModelDefaultOptions {
                     );
                     applied.add(name);
                 }
+            } else if (COMMAND_OPTIONS.contains(name)) {
+                // applied by the command
+                continue;
             } else {
                 log.warn(MARKER, "Ignore the unknown default option '{}' of the model", name);
             }

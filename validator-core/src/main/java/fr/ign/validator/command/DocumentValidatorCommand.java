@@ -8,7 +8,11 @@ import java.net.URL;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Option;
@@ -190,6 +194,12 @@ public class DocumentValidatorCommand extends AbstractCommand {
      */
     protected boolean enableConditions;
 
+    /**
+     * Names (long option) of the options given on the command line : they win over
+     * the default options of the model
+     */
+    protected Set<String> givenOptions = new HashSet<>();
+
     @Override
     public String getName() {
         return NAME;
@@ -252,6 +262,11 @@ public class DocumentValidatorCommand extends AbstractCommand {
 
     @Override
     protected void parseCustomOptions(CommandLine commandLine) throws ParseException {
+        this.givenOptions = new HashSet<>();
+        for (Option given : commandLine.getOptions()) {
+            this.givenOptions.add(given.getLongOpt());
+        }
+
         /*
          * input
          */
@@ -334,39 +349,6 @@ public class DocumentValidatorCommand extends AbstractCommand {
         context.setNormalizeEnabled(normalize);
 
         /*
-         * forward validation options
-         */
-        context.setProjection(projection);
-        context.setEncoding(encoding);
-        context.setStringFixer(stringFixer);
-        context.setNativeDataExtent(nativeDataExtent);
-        context.setFlatValidation(flat);
-        context.setEnableConditions(enableConditions);
-
-        /*
-         * plugin-cnig options
-         */
-        context.setComplexityThreshold(complexityThreshold);
-        context.setMinSizeThreshold(minSizeThreshold);
-        context.setDocumentEmprise(documentEmprise);
-
-        /*
-         * plugin-dgpr options
-         */
-        context.setDgprTolerance(dgprTolerance);
-        context.setDgprSimplification(dgprSimplification);
-        context.setDgprSkipInclusion(dgprSkipInclusion);
-        context.setDgprSkipGraphTopology(dgprSkipGraphTopology);
-
-        /*
-         * load plugins
-         */
-        log.info(MARKER, "Setup plugins...");
-        for (Plugin plugin : plugins) {
-            plugin.setup(context);
-        }
-
-        /*
          * Validate document
          */
         boolean failed = true;
@@ -381,6 +363,52 @@ public class DocumentValidatorCommand extends AbstractCommand {
     private void validateDocument(Context context) throws Exception {
         try {
             DocumentModel documentModel = loadDocumentModel();
+
+            // options of the model that are not given on the command line (plugins, encoding,
+            // dgpr-*) : before the context is configured and the plugins are set up
+            List<String> appliedByCommand = applyModelDefaultOptions(documentModel.getDefaultOptions());
+
+            /*
+             * forward validation options
+             */
+            context.setProjection(projection);
+            context.setEncoding(encoding);
+            context.setStringFixer(stringFixer);
+            context.setNativeDataExtent(nativeDataExtent);
+            context.setFlatValidation(flat);
+            context.setEnableConditions(enableConditions);
+
+            /*
+             * plugin-cnig options
+             */
+            context.setComplexityThreshold(complexityThreshold);
+            context.setMinSizeThreshold(minSizeThreshold);
+            context.setDocumentEmprise(documentEmprise);
+
+            /*
+             * plugin-dgpr options
+             */
+            context.setDgprTolerance(dgprTolerance);
+            context.setDgprSimplification(dgprSimplification);
+            context.setDgprSkipInclusion(dgprSkipInclusion);
+            context.setDgprSkipGraphTopology(dgprSkipGraphTopology);
+
+            /*
+             * load plugins
+             */
+            log.info(MARKER, "Setup plugins...");
+            for (Plugin plugin : plugins) {
+                plugin.setup(context);
+            }
+
+            for (String name : appliedByCommand) {
+                context.report(
+                    context.createError(CoreErrorCodes.VALIDATOR_INFO).setMessageParam(
+                        "MESSAGE",
+                        "Option par défaut du modèle : " + name + " " + documentModel.getDefaultOptions().get(name)
+                    )
+                );
+            }
 
             // options of the model, if not given on the command line
             for (String name : ModelDefaultOptions.apply(context, documentModel.getDefaultOptions())) {
@@ -867,19 +895,128 @@ public class DocumentValidatorCommand extends AbstractCommand {
     protected void parsePluginsOption(CommandLine commandLine) {
         this.plugins = new ArrayList<>();
         if (commandLine.hasOption("plugins")) {
-            PluginManager pluginManager = new PluginManager();
-            String[] pluginNames = commandLine.getOptionValue("plugins").split(",");
-            for (String pluginName : pluginNames) {
-                Plugin plugin = pluginManager.getPluginByName(pluginName);
-                if (plugin == null) {
-                    String message = String.format("fail to load plugin '%1s'", pluginName);
-                    log.error(MARKER, message);
-                    throw new PluginNotFoundException(pluginName);
-                }
-                log.info(MARKER, String.format("setup plugin '%1s'...", pluginName));
-                plugins.add(plugin);
-            }
+            this.plugins = resolvePlugins(commandLine.getOptionValue("plugins"), true);
         }
+    }
+
+    /**
+     * Get the plugins from a list of names. "NONE" (any case) means no plugin, it
+     * is only allowed on the command line and can't be mixed with other names.
+     *
+     * @param value comma separated names
+     * @param noneAllowed true for the command line, false for a model
+     * @return
+     * @throws IllegalArgumentException for an invalid use of NONE
+     * @throws PluginNotFoundException for an unknown plugin
+     */
+    protected List<Plugin> resolvePlugins(String value, boolean noneAllowed) {
+        List<Plugin> result = new ArrayList<>();
+        String[] pluginNames = value.split(",");
+        boolean none = Arrays.stream(pluginNames).anyMatch(n -> "NONE".equalsIgnoreCase(n.trim()));
+        if (none) {
+            if (!noneAllowed || pluginNames.length > 1) {
+                throw new IllegalArgumentException(
+                    noneAllowed ? "plugins : NONE can't be used with other plugins"
+                        : "plugins : NONE is reserved to the command line"
+                );
+            }
+            log.info(MARKER, "no plugin");
+            return result;
+        }
+        PluginManager pluginManager = new PluginManager();
+        for (String pluginName : pluginNames) {
+            Plugin plugin = pluginManager.getPluginByName(pluginName);
+            if (plugin == null) {
+                String message = String.format("fail to load plugin '%1s'", pluginName);
+                log.error(MARKER, message);
+                throw new PluginNotFoundException(pluginName);
+            }
+            log.info(MARKER, String.format("setup plugin '%1s'...", pluginName));
+            result.add(plugin);
+        }
+        return result;
+    }
+
+    /**
+     * Apply the default options of the model handled by the command (see
+     * {@link ModelDefaultOptions#COMMAND_OPTIONS}) when they are not given on the
+     * command line. The others are applied on the context.
+     *
+     * @param defaultOptions
+     * @return the names of the options applied
+     * @throws ParseException if a value is invalid
+     */
+    protected List<String> applyModelDefaultOptions(Map<String, String> defaultOptions) throws ParseException {
+        List<String> applied = new ArrayList<>();
+        if (defaultOptions == null) {
+            return applied;
+        }
+        for (Map.Entry<String, String> entry : defaultOptions.entrySet()) {
+            String name = entry.getKey();
+            String value = entry.getValue();
+            if (!ModelDefaultOptions.COMMAND_OPTIONS.contains(name) || givenOptions.contains(name)) {
+                continue;
+            }
+            if (value == null) {
+                throw new ParseException(String.format("Invalid default option %s : no value", name));
+            }
+            switch (name) {
+            case "plugins":
+                try {
+                    this.plugins = resolvePlugins(value, false);
+                } catch (IllegalArgumentException e) {
+                    throw new ParseException("Invalid default option " + name + " : " + e.getMessage());
+                }
+                break;
+            case "encoding":
+                try {
+                    this.encoding = Charset.forName(value);
+                } catch (Exception e) {
+                    throw new ParseException(
+                        "Invalid default option encoding : '" + value + "' (charset not found)"
+                    );
+                }
+                break;
+            case "dgpr-tolerance":
+                this.dgprTolerance = parseDouble(name, value);
+                break;
+            case "dgpr-simplify":
+                this.dgprSimplification = parseDouble(name, value);
+                break;
+            case "dgpr-skip-inclusion":
+                this.dgprSkipInclusion = parseBoolean(name, value);
+                break;
+            case "dgpr-skip-graph-topology":
+                this.dgprSkipGraphTopology = parseBoolean(name, value);
+                break;
+            default:
+                continue;
+            }
+            applied.add(name);
+        }
+        return applied;
+    }
+
+    private static double parseDouble(String name, String value) throws ParseException {
+        try {
+            double result = Double.parseDouble(value.trim());
+            if (Double.isNaN(result) || Double.isInfinite(result)) {
+                throw new NumberFormatException(value);
+            }
+            return result;
+        } catch (NumberFormatException e) {
+            throw new ParseException(String.format("Invalid default option %s : '%s' is not a number", name, value));
+        }
+    }
+
+    private static boolean parseBoolean(String name, String value) throws ParseException {
+        if ("true".equalsIgnoreCase(value.trim())) {
+            return true;
+        }
+        if ("false".equalsIgnoreCase(value.trim())) {
+            return false;
+        }
+        throw new ParseException(String.format("Invalid default option %s : '%s' is not true or false", name, value));
     }
 
     /**

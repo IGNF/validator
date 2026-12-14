@@ -30,7 +30,7 @@
     "defaultOptions": {
       "type": "object",
       "title": "Options par défaut",
-      "description": "Valeurs par défaut des options de validation, écrites comme en ligne de commande (ex : \"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"). Une option donnée en ligne de commande est prioritaire. Options reconnues : complexity-tolerance, min-size-tolerance (les autres sont ignorées).",
+      "description": "Valeurs par défaut des options de validation, écrites comme en ligne de commande (ex : \"min-size-tolerance\": \"[[-1, -1, -1], [1, 1, 25]]\"). Une option donnée en ligne de commande est prioritaire. Options reconnues : complexity-tolerance, min-size-tolerance, plugins, encoding, dgpr-tolerance, dgpr-simplify, dgpr-skip-inclusion, dgpr-skip-graph-topology (les autres sont ignorées).",
       "properties": {
         "complexity-tolerance": {
           "type": "string",
@@ -41,6 +41,30 @@
           "type": "string",
           "description": "Seuils de taille minimale des géométries : [[périmètre, longueur, aire], [périmètre, longueur, aire]] (avertissement puis erreur)",
           "pattern": "^\\[\\s*\\[[^\\[\\]]+\\]\\s*,\\s*\\[[^\\[\\]]+\\]\\s*\\]$"
+        },
+        "plugins": {
+          "type": "string",
+          "description": "Plugins chargés par défaut, séparés par des virgules (ex : CNIG). --plugins en ligne de commande les remplace ; NONE est réservé à la ligne de commande (aucun plugin)."
+        },
+        "encoding": {
+          "type": "string",
+          "description": "Encodage des données (ex : UTF-8, LATIN1), remplacé par celui de la fiche de métadonnées si elle en déclare un"
+        },
+        "dgpr-tolerance": {
+          "type": "string",
+          "description": "Plugin DGPR : tolérance dans l'unité du système de coordonnées des données"
+        },
+        "dgpr-simplify": {
+          "type": "string",
+          "description": "Plugin DGPR : distance de simplification des géométries, même unité"
+        },
+        "dgpr-skip-inclusion": {
+          "enum": ["true", "false"],
+          "description": "Plugin DGPR : ne pas exécuter le contrôle d'inclusion entre scénarios"
+        },
+        "dgpr-skip-graph-topology": {
+          "enum": ["true", "false"],
+          "description": "Plugin DGPR : ne pas exécuter le contrôle de topologie des ISO_HT et ISO_DEB"
         }
       },
       "additionalProperties": {
